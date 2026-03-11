@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BBOTLOGIC System 2.0</title>
+    <!-- Imported Orbitron for Tech Title, Poppins for UI, Padauk for Myanmar -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@300;400;600&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #0f172a;
+            --border-color: rgba(226, 232, 240, 0.6);
+            --ui-scale: 1;
+            --ui-radius: 20px; 
+            --glass-blur: blur(20px);
+        }
+
+        body.dark-mode {
+            --bg-color: #05050f;
+            --card-bg: rgba(20, 25, 45, 0.7);
+            --text-color: #f8fafc;
+            --border-color: rgba(60, 75, 110, 0.4);
+            --primary: #818cf8;
+        }
+
+        /* Fixed Font Issue for Myanmar Text */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Pyidaungsu', 'Myanmar Text', 'Padauk', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: var(--bg-color); color: var(--text-color); 
+            font-size: calc(15px * var(--ui-scale)); 
+            padding-bottom: 100px; transition: 0.4s;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Background Ambient Light Effects */
+        body::before {
+            content: ''; position: fixed; top: -15%; left: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -15%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Centered Layout for PC & Mobile Ratio */
+        .wrapper-layout {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        header { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; z-index: 1000; backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color); background: var(--card-bg);
+        }
+
+        .brand { 
+            font-family: 'Orbitron', sans-serif; 
+            font-weight: 900; 
+            letter-spacing: 1px; 
+            background: linear-gradient(45deg, var(--primary), var(--secondary), #ec4899); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            font-size: 1.4rem;
+            text-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            display: flex; flex-direction: column; line-height: 1.1;
+        }
+        .brand span { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 3px; color: var(--secondary); text-transform: uppercase; -webkit-text-fill-color: var(--secondary); text-shadow: none; }
+        
+        .container { padding: 15px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { 
+            background: var(--card-bg); backdrop-filter: var(--glass-blur);
+            padding: 16px; border-radius: var(--ui-radius); margin-bottom: 14px; 
+            border: 1px solid var(--border-color); box-shadow: 0 8px 20px -5px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+        
+        .balance-card { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; 
+            text-align: center; border: none; box-shadow: 0 15px 35px -5px rgba(99, 102, 241, 0.5);
+            position: relative; overflow: hidden;
+        }
+        .balance-card::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
+            transform: skewX(-25deg); animation: shine 5s infinite;
+        }
+        @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+
+        .bottom-tab { 
+            position: fixed; bottom: 15px; left: 15px; right: 15px; max-width: 470px; margin: 0 auto;
+            background: var(--card-bg); backdrop-filter: var(--glass-blur);
+            display: flex; padding: 10px 5px; border-radius: calc(var(--ui-radius) + 4px); 
+            border: 1px solid var(--border-color); box-shadow: 0 15px 35px rgba(0,0,0,0.15); z-index: 1000;
+        }
+        .tab-btn { flex: 1; border: none; background: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; gap: 4px; cursor: pointer; transition: 0.3s; }
+        .tab-btn i { font-size: 1.25rem; }
+        .tab-btn.active { color: var(--primary); transform: translateY(-3px); filter: drop-shadow(0 4px 6px rgba(99,102,241,0.4)); }
+
+        .btn { width: 100%; padding: 12px; border: none; border-radius: calc(var(--ui-radius) * 0.7); font-weight: 600; cursor: pointer; transition: 0.3s; background: var(--primary); color: white; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.95rem;}
+        .btn:active { transform: scale(0.96); }
+        .btn-outline { background: rgba(99, 102, 241, 0.1); color: var(--primary); border: 1px solid var(--primary); }
+        
+        input, select, textarea { width: 100%; padding: 12px; border-radius: calc(var(--ui-radius) * 0.6); border: 1px solid var(--border-color); background: rgba(255,255,255,0.05); color: var(--text-color); font-size: 0.95rem; outline: none; margin-bottom: 10px; font-family: inherit; transition: 0.3s;}
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(99,102,241,0.2); }
+        textarea { resize: vertical; min-height: 80px; }
+        label { display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 600; opacity: 0.8; }
+
+        #success-toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--success); color: white; padding: 10px 20px; border-radius: 50px; z-index: 10000; transition: 0.5s; font-weight: 600; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4); font-size: 0.9rem;}
+
+        #calc-toggle { position: fixed; bottom: 90px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; box-shadow: 0 10px 20px rgba(168, 85, 247, 0.4); z-index: 999; cursor: pointer; font-size: 1.2rem; transition: 0.3s; }
+        #calc-toggle:active { transform: scale(0.9); }
+        
+        #calculator { position: fixed; bottom: 155px; right: 20px; width: 270px; background: var(--card-bg); backdrop-filter: var(--glass-blur); border-radius: var(--ui-radius); padding: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: none; z-index: 999; border: 1px solid var(--border-color); }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .calc-grid .btn { margin-bottom: 0; padding: 10px; border-radius: calc(var(--ui-radius) * 0.5); font-size: 1rem; }
+        .calc-num { background: rgba(0,0,0,0.04); color: var(--text-color); }
+        body.dark-mode .calc-num { background: rgba(255,255,255,0.05); }
+        .calc-btn-act { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+
+        .progress-container { width: 100%; background: rgba(0,0,0,0.05); border-radius: 20px; height: 8px; margin: 10px 0; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 20px; transition: 0.6s; box-shadow: 0 0 10px var(--primary); }
+
+        .cat-item { padding: 12px; border-radius: calc(var(--ui-radius) * 0.8); background: rgba(0,0,0,0.03); border: 2px solid transparent; transition: 0.3s; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .cat-item.active { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); color: var(--primary); box-shadow: 0 5px 15px rgba(99,102,241,0.2); }
+
+        .note-item { position: relative; border-left: 4px solid var(--primary); }
+        .action-btns { display: flex; gap: 8px; margin-top: 10px; }
+        .action-btn { width: 32px; height: 32px; border-radius: 10px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+        .btn-edit { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+        .btn-del { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        /* Lock Screen System Styles (1 Row format) */
+        #lock-screen-container {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1e293b, #0f172a);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000;
+        }
+        .lock-board {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px; padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        
+        /* Changed to 1 Horizontal Row */
+        .lock-grid-board { display: flex; flex-direction: row; justify-content: center; gap: 15px; }
+        .lock-node {
+            width: 65px; height: 65px; border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        @media (max-width: 400px) { 
+            .lock-grid-board { gap: 10px; }
+            .lock-node { width: 55px; height: 55px; border-radius: 14px; } 
+            .lock-board { padding: 30px 20px; } 
+        }
+        
+        .lock-node:active, .lock-node.active-node { transform: scale(0.92); }
+        
+        .node-1.active-node { background: rgba(6, 182, 212, 0.3); border-color: #06b6d4; box-shadow: 0 0 20px rgba(6, 182, 212, 0.6); } /* Cyan */
+        .node-2.active-node { background: rgba(99, 102, 241, 0.3); border-color: #6366f1; box-shadow: 0 0 20px rgba(99, 102, 241, 0.6); } /* Indigo */
+        .node-3.active-node { background: rgba(244, 63, 94, 0.3); border-color: #f43f5e; box-shadow: 0 0 20px rgba(244, 63, 94, 0.6); }  /* Rose */
+        .node-4.active-node { background: rgba(16, 185, 129, 0.3); border-color: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); } /* Emerald */
+        
+        .node-error { background: rgba(239, 68, 68, 0.3) !important; border-color: #ef4444 !important; box-shadow: 0 0 20px rgba(239, 68, 68, 0.6) !important; }
+        .node-success { background: rgba(16, 185, 129, 0.3) !important; border-color: #10b981 !important; box-shadow: 0 0 20px rgba(16, 185, 129, 0.6) !important; }
+
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+        .success-boom { animation: successBoom 0.5s ease forwards; }
+        @keyframes successBoom {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 0; visibility: hidden;}
+        }
+
+        @media (min-width: 768px) {
+            .wrapper-layout { max-width: 850px; }
+            header, .bottom-tab { max-width: 850px; margin: 0 auto; left: 0; right: 0; }
+            header { border-radius: 0 0 20px 20px; }
+            #tab-dashboard.active { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start; }
+            #tab-dashboard .card { margin-bottom: 0; }
+            .balance-card, .insight-card { grid-column: span 2; }
+            #tab-add > .card, #tab-history, #tab-finance, #tab-report, #tab-settings { max-width: 550px; margin: 0 auto; }
+            #calc-toggle { right: calc(50% - 400px); }
+            #calculator { right: calc(50% - 400px); }
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+    <div id="success-toast"><i class="fas fa-check-circle"></i> Success!</div>
+
+    <!-- LOCK SCREEN SYSTEM OVERLAY -->
+    <div id="lock-screen-container" class="hidden">
+        <div class="lock-board" id="lock-board">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <i class="fas fa-shield-alt" style="font-size: 2.8rem; color: rgba(255,255,255,0.85); margin-bottom: 12px;"></i>
+                <h2 id="lock-title" style="color: white; font-weight: 600; font-family: 'Poppins', sans-serif; font-size: 1.3rem;">System Lock</h2>
+                <p id="lock-subtitle" style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 5px;">Enter pattern to unlock</p>
+            </div>
+            <div class="lock-grid-board">
+                <div class="lock-node node-1" data-id="1" onclick="handleNodeClick(1)"></div>
+                <div class="lock-node node-2" data-id="2" onclick="handleNodeClick(2)"></div>
+                <div class="lock-node node-3" data-id="3" onclick="handleNodeClick(3)"></div>
+                <div class="lock-node node-4" data-id="4" onclick="handleNodeClick(4)"></div>
+            </div>
+            <button id="cancel-lock-btn" class="btn hidden" style="margin-top: 30px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white;" onclick="cancelCreateLock()"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+    </div>
+
+<div class="wrapper-layout hidden" id="app-main-layout">
+    <header>
+        <div class="brand">BBOTLOGIC <span>SYS 2.0</span></div>
+        <div style="display: flex; gap: 12px;">
+            <button onclick="toggleTheme()" style="background:rgba(128,128,128,0.1); border:none; color:var(--text-color); font-size: 1.1rem; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s;"><i class="fas fa-moon" id="theme-icon"></i></button>
+            <button onclick="toggleLanguage()" id="lang-btn" style="background:var(--primary); color:white; border:none; border-radius:10px; padding: 0 12px; font-weight:600; font-size:0.75rem; box-shadow: 0 4px 10px rgba(99,102,241,0.3);">EN</button>
+        </div>
+    </header>
+
+    <button id="calc-toggle" onclick="toggleCalc()"><i class="fas fa-calculator"></i></button>
+    
+    <div id="calculator">
+        <input type="text" id="calc-display" style="text-align:right; font-size:1.6rem; margin-bottom:12px; background:none; border:none; color:var(--primary); font-weight:bold; padding:0;" readonly value="0">
+        <div class="calc-grid">
+            <button class="btn calc-btn-act" onclick="clearCalc()">C</button>
+            <button class="btn calc-btn-act" onclick="pressCalc('/')">/</button>
+            <button class="btn calc-btn-act" onclick="pressCalc('*')">×</button>
+            <button class="btn calc-btn-act" onclick="backCalc()"><i class="fas fa-backspace"></i></button>
+
+            <button class="btn calc-num" onclick="pressCalc('7')">7</button>
+            <button class="btn calc-num" onclick="pressCalc('8')">8</button>
+            <button class="btn calc-num" onclick="pressCalc('9')">9</button>
+            <button class="btn calc-btn-act" onclick="pressCalc('-')">-</button>
+
+            <button class="btn calc-num" onclick="pressCalc('4')">4</button>
+            <button class="btn calc-num" onclick="pressCalc('5')">5</button>
+            <button class="btn calc-num" onclick="pressCalc('6')">6</button>
+            <button class="btn calc-btn-act" onclick="pressCalc('+')">+</button>
+
+            <button class="btn calc-num" onclick="pressCalc('1')">1</button>
+            <button class="btn calc-num" onclick="pressCalc('2')">2</button>
+            <button class="btn calc-num" onclick="pressCalc('3')">3</button>
+            <button class="btn calc-num" onclick="pressCalc('.')">.</button>
+
+            <button class="btn calc-num" style="grid-column: span 2;" onclick="pressCalc('0')">0</button>
+            <button class="btn calc-num" onclick="pressCalc('00')">00</button>
+            <button class="btn" style="background:var(--success); color:white; box-shadow: 0 4px 10px rgba(16,185,129,0.3);" onclick="solveCalc()">=</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="card balance-card">
+                <p id="txt-bal-label" style="opacity: 0.9; font-size: 0.85rem;">Net Balance</p>
+                <h1 id="total-balance" style="font-size: 2.6rem; margin: 5px 0 10px 0; font-weight: 700; text-shadow: 0 4px 10px rgba(0,0,0,0.2);">0</h1>
+                <div style="display: flex; justify-content: space-around; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                    <div><small id="txt-inc-label" style="opacity: 0.8;">Income</small><div id="dash-inc" style="font-weight:700; font-size: 1.1rem;">0</div></div>
+                    <div><small id="txt-exp-label" style="opacity: 0.8;">Expense</small><div id="dash-exp" style="font-weight:700; font-size: 1.1rem;">0</div></div>
+                </div>
+            </div>
+
+            <div class="card insight-card" style="border-left: 4px solid var(--warning);">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="background: rgba(245, 158, 11, 0.15); width: 35px; height: 35px; border-radius: 50%; display: flex; justify-content: center; align-items: center;">
+                        <i class="fas fa-lightbulb" style="color:var(--warning); font-size:1.1rem;"></i>
+                    </div>
+                    <small id="insight-text" style="font-weight:600; font-size: 0.85rem;">Checking financial status...</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 id="txt-trend-label" style="margin-bottom:10px; font-size:0.8rem; opacity:0.7;">Spending Trend (7 Days)</h4>
+                <canvas id="trendChart" style="max-height: 160px;"></canvas>
+            </div>
+
+            <div class="card">
+                <h4 id="txt-dist-label" style="margin-bottom:10px; font-size:0.8rem; opacity:0.7;">Expense Distribution</h4>
+                <canvas id="financeChart" style="max-height: 160px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Add Record -->
+        <div id="tab-add" class="tab-content">
+            <div class="card">
+                <h3 id="txt-add-head" style="margin-bottom:15px; font-size: 1.2rem;">New Entry</h3>
+                <div class="category-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;">
+                    <div class="cat-item active" onclick="setCat('income', this)"><i class="fas fa-arrow-down" style="margin-bottom:5px; color:var(--success)"></i><span id="txt-cat-inc" style="font-size:0.7rem; font-weight:600;">Income</span></div>
+                    <div class="cat-item" onclick="setCat('expense', this)"><i class="fas fa-arrow-up" style="margin-bottom:5px; color:var(--danger)"></i><span id="txt-cat-exp" style="font-size:0.7rem; font-weight:600;">Expense</span></div>
+                    <div class="cat-item" onclick="setCat('other', this)"><i class="fas fa-tags" style="margin-bottom:5px; color:var(--warning)"></i><span id="txt-cat-oth" style="font-size:0.7rem; font-weight:600;">Other</span></div>
+                </div>
+                <input type="hidden" id="entry-type" value="income">
+                
+                <label id="txt-label-amt">Amount</label>
+                <input type="number" id="entry-amount" placeholder="0.00" style="font-size:1.6rem; font-weight:700; color:var(--primary); text-align: center;">
+                
+                <label id="txt-label-note">Note</label>
+                <input type="text" id="entry-note" placeholder="What is this for?">
+                
+                <label id="txt-label-date">Date & Time</label>
+                <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
+                    <input type="date" id="entry-date">
+                    <input type="time" id="entry-time">
+                </div>
+                
+                <button class="btn" onclick="saveEntry()" style="margin-top:15px; box-shadow: 0 5px 15px rgba(99,102,241,0.3);"><i class="fas fa-save"></i> <span id="txt-btn-save">Save Record</span></button>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div id="tab-history" class="tab-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding: 0 5px;">
+                <h3 id="txt-hist-head" style="font-size: 1.2rem;">History</h3>
+                <button onclick="renderHistory()" style="background:rgba(99,102,241,0.1); width:32px; height:32px; border-radius:8px; border:none; color:var(--primary); cursor:pointer;"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div id="history-list"></div>
+        </div>
+
+        <!-- Finance (Goals & Notes) -->
+        <div id="tab-finance" class="tab-content">
+            <div style="display:flex; gap:8px; margin-bottom:15px;">
+                <button class="btn btn-outline" style="flex:1; padding:10px; font-size:0.85rem;" onclick="toggleFinance('goals')" id="txt-btn-goals">Goals</button>
+                <button class="btn btn-outline" style="flex:1; padding:10px; font-size:0.85rem;" onclick="toggleFinance('notes')" id="txt-btn-notes">Notes</button>
+            </div>
+            
+            <div id="sec-goals">
+                <div class="card">
+                    <h4 id="txt-new-goal" style="font-size: 1rem;">New Saving Goal</h4>
+                    <input type="text" id="goal-name" placeholder="Laptop, Vacation, etc." style="margin-top:10px">
+                    <input type="number" id="goal-target" placeholder="Target Amount">
+                    <button class="btn" onclick="addGoal()" id="txt-btn-setgoal">Set Goal</button>
+                </div>
+                <div id="goals-list"></div>
+            </div>
+
+            <div id="sec-notes" style="display:none">
+                <div class="card">
+                    <h4 id="txt-add-note" style="font-size: 1rem;">New Note</h4>
+                    <input type="hidden" id="edit-note-id" value="">
+                    <input type="text" id="note-title" placeholder="Note Title" style="margin-top:10px">
+                    <textarea id="note-content" placeholder="Write your content..."></textarea>
+                    
+                    <div id="note-btn-container">
+                        <button class="btn" onclick="addNote()" id="txt-btn-savenote">Save Note</button>
+                    </div>
+                </div>
+                <div id="notes-list"></div>
+            </div>
+        </div>
+
+        <!-- Report -->
+        <div id="tab-report" class="tab-content">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h4 id="txt-listH-head" style="font-size: 1.1rem;">Report</h4>
+                    <div style="display:flex; gap:6px;">
+                        <select id="rep-month" onchange="renderReport()" style="padding:6px 10px; font-size:0.75rem; margin:0; width:auto;"></select>
+                        <select id="rep-year" onchange="renderReport()" style="padding:6px 10px; font-size:0.75rem; margin:0; width:auto;"></select>
+                    </div>
+                </div>
+                <div id="report-result"></div>
+            </div>
+            
+            <div class="card">
+                <h4 id="txt-yearly-label" style="margin-bottom:10px; font-size:0.8rem; opacity:0.7;">Yearly Overview</h4>
+                <canvas id="yearlyChart" style="max-height: 180px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="tab-settings" class="tab-content">
+            <h3 id="txt-set-head" style="margin-bottom:15px; font-size: 1.2rem; padding-left: 5px;">Settings</h3>
+
+            <!-- APP LOCK Settings Card -->
+            <div class="card" style="border-left: 4px solid var(--secondary);">
+                <label id="txt-set-lock"><i class="fas fa-lock" style="color:var(--secondary); margin-right:5px;"></i> App Lock Security</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px">
+                    <button class="btn" style="padding:10px; font-size:0.85rem; background: var(--secondary);" onclick="startCreateLock()" id="txt-btn-create-lock"><i class="fas fa-key"></i> Create Lock</button>
+                    <button class="btn btn-outline" style="padding:10px; font-size:0.85rem; color:var(--danger); border-color:var(--danger)" onclick="deleteLock()" id="txt-btn-del-lock"><i class="fas fa-unlock"></i> Remove Lock</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <label id="txt-set-appearance"><i class="fas fa-paint-brush" style="color:var(--primary); margin-right:5px;"></i> UI Appearance</label>
+                <div style="margin-top:12px;">
+                    <label id="txt-set-scale" style="font-size:0.75rem; font-weight:normal; opacity:0.8;">UI Zoom Level</label>
+                    <input type="range" id="set-scale" min="0.8" max="1.1" step="0.05" oninput="updateUI('scale', this.value)" style="margin-top:4px; accent-color:var(--primary); padding: 0; border: none; height: 4px; background: rgba(0,0,0,0.1);">
+                </div>
+                <div style="margin-top:15px;">
+                    <label id="txt-set-border" style="font-size:0.75rem; font-weight:normal; opacity:0.8;">Border Size (Roundness)</label>
+                    <input type="range" id="set-border" min="0" max="40" step="1" oninput="updateUI('border', this.value)" style="margin-top:4px; accent-color:var(--primary); padding: 0; border: none; height: 4px; background: rgba(0,0,0,0.1);">
+                </div>
+            </div>
+
+            <div class="card">
+                <label id="txt-set-budget"><i class="fas fa-wallet" style="color:var(--primary); margin-right:5px;"></i> Monthly Budget Limit</label>
+                <input type="number" id="set-budget" onchange="updateBudget(this.value)" style="margin-top:8px">
+            </div>
+
+            <div class="card">
+                <label id="txt-set-data"><i class="fas fa-database" style="color:var(--primary); margin-right:5px;"></i> Data & Backup</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px">
+                    <button class="btn btn-outline" style="padding:10px; font-size:0.85rem;" onclick="backupData()" id="txt-btn-backup"><i class="fas fa-download"></i> Backup</button>
+                    <button class="btn btn-outline" style="padding:10px; font-size:0.85rem;" onclick="document.getElementById('restore-file').click()" id="txt-btn-restore"><i class="fas fa-upload"></i> Restore</button>
+                    <input type="file" id="restore-file" style="display:none" onchange="restoreData(event)">
+                </div>
+                <button class="btn btn-outline" style="margin-top:8px; padding:10px; font-size:0.85rem; color:var(--danger); border-color:var(--danger)" onclick="cleanHistory()" id="txt-btn-clean"><i class="fas fa-eraser"></i> Clean History</button>
+            </div>
+            
+            <button class="btn" style="background:var(--danger); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);" onclick="resetApp()" id="txt-btn-reset"><i class="fas fa-power-off"></i> Factory Reset</button>
+        </div>
+    </div>
+
+    <nav class="bottom-tab">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)"><i class="fas fa-home"></i><span id="nav-home">Home</span></button>
+        <button class="tab-btn" onclick="switchTab('add', this)"><i class="fas fa-plus-circle"></i><span id="nav-add">Add</span></button>
+        <button class="tab-btn" onclick="switchTab('history', this)"><i class="fas fa-list-ul"></i><span id="nav-hist">History</span></button>
+        <button class="tab-btn" onclick="switchTab('finance', this)"><i class="fas fa-folder-open"></i><span id="nav-fin">Manage</span></button>
+        <button class="tab-btn" onclick="switchTab('report', this)"><i class="fas fa-chart-pie"></i><span id="nav-rep">Report</span></button>
+        <button class="tab-btn" onclick="switchTab('settings', this)"><i class="fas fa-cog"></i><span id="nav-set">Settings</span></button>
+    </nav>
+</div>
+
+    <script>
+        // --- LOCK SYSTEM LOGIC START ---
+        let lockSequence = [];
+        let expectedLock =[];
+        let isSetupMode = false;
+
+        function initLock() {
+            const savedLock = localStorage.getItem('_secure_v');
+            if (savedLock) {
+                try {
+                    expectedLock = JSON.parse(atob(savedLock));
+                    showLockScreen(
+                        appData.settings.lang === 'mm' ? "စကားဝှက် ရိုက်ထည့်ပါ" : "System Lock", 
+                        appData.settings.lang === 'mm' ? "ဖွင့်ရန် Pattern ရေးဆွဲပါ" : "Enter pattern to unlock", 
+                        false
+                    );
+                } catch (e) {
+                    console.error("Lock corrupted, loading app normally.");
+                    document.getElementById('app-main-layout').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('app-main-layout').classList.remove('hidden');
+            }
+        }
+
+        function showLockScreen(title, subtitle, setupMode) {
+            isSetupMode = setupMode;
+            lockSequence =[];
+            resetLockNodes();
+            document.getElementById('lock-screen-container').classList.remove('hidden');
+            document.getElementById('app-main-layout').classList.add('hidden');
+            
+            document.getElementById('lock-title').innerText = title;
+            document.getElementById('lock-subtitle').innerText = subtitle;
+            
+            if (isSetupMode) {
+                document.getElementById('cancel-lock-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('cancel-lock-btn').classList.add('hidden');
+            }
+        }
+
+        function cancelCreateLock() {
+            document.getElementById('lock-screen-container').classList.add('hidden');
+            document.getElementById('app-main-layout').classList.remove('hidden');
+            lockSequence =[];
+        }
+
+        function startCreateLock() {
+            const title = appData.settings.lang === 'mm' ? "စကားဝှက်သစ် သတ်မှတ်ပါ" : "Create Passcode";
+            const sub = appData.settings.lang === 'mm' ? "အကွက် ၄ ခုကို အစဉ်လိုက် နှိပ်ပါ" : "Tap 4 nodes in sequence";
+            showLockScreen(title, sub, true);
+        }
+
+        function deleteLock() {
+            const msg = appData.settings.lang === 'mm' ? "စကားဝှက်ကို အမှန်တကယ် ဖျက်ချင်ပါသလား?" : "Are you sure you want to remove the lock?";
+            if (confirm(msg)) {
+                localStorage.removeItem('_secure_v');
+                expectedLock =[];
+                showToast(appData.settings.lang === 'mm' ? "စကားဝှက် ဖျက်ပြီးပါပြီ!" : "Lock Removed!");
+            }
+        }
+
+        function handleNodeClick(id) {
+            if (lockSequence.includes(id)) return; // Prevent duplicate selection
+            
+            lockSequence.push(id);
+            const node = document.querySelector(`.node-${id}`);
+            node.classList.add('active-node');
+            
+            if (navigator.vibrate) navigator.vibrate(40); // Haptic feedback tap
+
+            if (lockSequence.length === 4) {
+                setTimeout(validateLock, 400); // Small delay before processing
+            }
+        }
+
+        function validateLock() {
+            const board = document.getElementById('lock-board');
+            const nodes = document.querySelectorAll('.lock-node');
+
+            if (isSetupMode) {
+                // Save new lock
+                const encoded = btoa(JSON.stringify(lockSequence));
+                localStorage.setItem('_secure_v', encoded);
+                expectedLock = lockSequence;
+                
+                nodes.forEach(n => n.classList.add('node-success'));
+                
+                setTimeout(() => {
+                    cancelCreateLock();
+                    showToast(appData.settings.lang === 'mm' ? "စကားဝှက် မှတ်သားပြီးပါပြီ!" : "Lock Created!");
+                }, 600);
+            } else {
+                // Verify lock
+                const isValid = JSON.stringify(lockSequence) === JSON.stringify(expectedLock);
+                if (isValid) {
+                    if (navigator.vibrate) navigator.vibrate(60);
+                    nodes.forEach(n => n.classList.add('node-success'));
+                    board.classList.add('success-boom');
+                    
+                    setTimeout(() => {
+                        document.getElementById('lock-screen-container').classList.add('hidden');
+                        document.getElementById('app-main-layout').classList.remove('hidden');
+                        board.classList.remove('success-boom');
+                        resetLockNodes();
+                        
+                        // Show generic welcome text
+                        showToast(appData.settings.lang === 'mm' ? "🔓 ဝင်ရောက်ခွင့်ပြုပါသည်" : "🔓 Access Granted");
+                    }, 500);
+                } else {
+                    if (navigator.vibrate) navigator.vibrate([100, 50, 100]); // Error haptic feedback
+                    nodes.forEach(n => n.classList.add('node-error'));
+                    board.classList.add('shake');
+                    
+                    document.getElementById('lock-subtitle').innerText = appData.settings.lang === 'mm' ? "စကားဝှက် မှားယွင်းနေပါသည်!" : "Incorrect Pattern!";
+                    document.getElementById('lock-subtitle').style.color = "var(--danger)";
+
+                    setTimeout(() => {
+                        board.classList.remove('shake');
+                        resetLockNodes();
+                        lockSequence =[];
+                        document.getElementById('lock-subtitle').innerText = appData.settings.lang === 'mm' ? "ပြန်လည် ကြိုးစားကြည့်ပါ" : "Try again";
+                        document.getElementById('lock-subtitle').style.color = "rgba(255,255,255,0.6)";
+                    }, 600);
+                }
+            }
+        }
+
+        function resetLockNodes() {
+            document.querySelectorAll('.lock-node').forEach(n => {
+                n.classList.remove('active-node', 'node-error', 'node-success');
+            });
+        }
+        // --- LOCK SYSTEM LOGIC END ---
+
+
+        let appData = JSON.parse(localStorage.getItem('bbot_v2_0')) || null;
+        
+        if (!appData) {
+            let oldData = JSON.parse(localStorage.getItem('bbot_v6_1'));
+            if (oldData) {
+                appData = {
+                    records: oldData.records ||[],
+                    goals: oldData.goals || [],
+                    notes:[], 
+                    budget: oldData.budget || 0,
+                    settings: oldData.settings || { lang: 'en', scale: 1, border: 20, dark: false }
+                };
+            } else {
+                appData = { 
+                    records:[], goals:[], notes:[], budget: 0,
+                    settings: { lang: 'en', scale: 1, border: 20, dark: false } 
+                };
+            }
+            localStorage.setItem('bbot_v2_0', JSON.stringify(appData));
+        }
+
+        if(!appData.notes) appData.notes =[];
+        if(appData.settings.scale === undefined) appData.settings.scale = 1;
+        if(appData.settings.border === undefined) appData.settings.border = 20;
+        
+        let charts = { donut: null, trend: null, yearly: null };
+
+        const lang = {
+            en: { 
+                bal: "Net Balance", inc: "Income", exp: "Expense", addH: "New Entry", histH: "Full History", listH: "Financial Report",
+                home: "Home", add: "Add", hist: "History", fin: "Manage", rep: "Report", set: "Settings",
+                catInc: "Income", catExp: "Expense", catOth: "Other", amt: "Amount", note: "Note", date: "Date & Time", save: "Save Record",
+                goals: "Saving Goals", notes: "Notes", newGoal: "New Goal", setGoal: "Set Goal", addNote: "New Note", saveNote: "Save Note",
+                setHead: "Settings", setBudget: "Monthly Budget Limit", setData: "Data Management", backup: "Backup", restore: "Restore", clean: "Clear History", 
+                appearance: "UI Appearance", scale: "UI Zoom Level", borderSize: "Border Size (Roundness)", reset: "Factory Reset",
+                trend: "Spending Trend (7 Days)", dist: "Expense Distribution", yearly: "Yearly Overview",
+                update: "Update Note", cancel: "Cancel",
+                lockSec: "App Lock Security", lockCre: "Create Lock", lockDel: "Remove Lock"
+            },
+            mm: { 
+                bal: "လက်ကျန်ငွေ", inc: "ဝင်ငွေ", exp: "ထွက်ငွေ", addH: "စာရင်းသစ်ထည့်ရန်", histH: "မှတ်တမ်းများ", listH: "လစဉ်အစီရင်ခံစာ",
+                home: "ပင်မ", add: "ထည့်ရန်", hist: "မှတ်တမ်း", fin: "စီမံရန်", rep: "အစီရင်ခံစာ", set: "ပြင်ဆင်ချက်",
+                catInc: "ဝင်ငွေ", catExp: "ထွက်ငွေ", catOth: "အထွေထွေ", amt: "ပမာဏ", note: "အကြောင်းအရာ", date: "နေ့စွဲနှင့်အချိန်", save: "စာရင်းသိမ်းမည်",
+                goals: "စုငွေရည်မှန်းချက်", notes: "မှတ်စုများ", newGoal: "ရည်မှန်းချက်အသစ်", setGoal: "သတ်မှတ်မည်", addNote: "မှတ်စုအသစ်", saveNote: "မှတ်စုသိမ်းမည်",
+                setHead: "ပြင်ဆင်ချက်များ", setBudget: "လစဉ်အသုံးစရိတ်ကန့်သတ်ချက်", setData: "ဒေတာစီမံမှု", backup: "ဒေတာသိမ်းရန်", restore: "ဒေတာပြန်တင်ရန်", clean: "မှတ်တမ်းဖျက်ရန်", 
+                appearance: "ဒီဇိုင်းပြင်ဆင်မှု", scale: "စာလုံးအရွယ်အစား", borderSize: "ဘောင်အကွေ့ (Border Size)", reset: "အကုန်ဖျက်မည်",
+                trend: "၇ ရက်အတွင်း အသုံးစရိတ်", dist: "သုံးစွဲမှုပုံစံ", yearly: "တစ်နှစ်စာသုံးသပ်ချက်",
+                update: "ပြန်ပြင်မည်", cancel: "မလုပ်တော့ပါ",
+                lockSec: "လုံခြုံရေး စကားဝှက်စနစ်", lockCre: "စကားဝှက် သတ်မှတ်ရန်", lockDel: "စကားဝှက် ဖြုတ်ရန်"
+            }
+        };
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-'+id).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            window.scrollTo(0,0);
+            if(id === 'dashboard') { renderCharts(); updateInsights(); }
+            if(id === 'history') renderHistory();
+            if(id === 'report') { renderReport(); renderYearlyChart(); }
+            if(id === 'finance') { renderGoals(); renderNotes(); }
+        }
+
+        function saveEntry() {
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            const type = document.getElementById('entry-type').value;
+            const note = document.getElementById('entry-note').value || 'General';
+            const date = document.getElementById('entry-date').value;
+            const time = document.getElementById('entry-time').value;
+            if(!amount || !date) return alert("Please enter amount and date!");
+            appData.records.unshift({ id: Date.now(), type, amount, note, date, time });
+            save(); showToast(appData.settings.lang === 'mm' ? "အောင်မြင်ပါသည်!" : "Success!"); clearForm(); switchTab('dashboard', document.querySelector('.tab-btn'));
+        }
+
+        function renderCharts() {
+            const ctxDonut = document.getElementById('financeChart').getContext('2d');
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            let inc = appData.records.filter(r => r.type === 'income').reduce((a,b)=>a+b.amount, 0);
+            let exp = appData.records.filter(r => r.type !== 'income').reduce((a,b)=>a+b.amount, 0);
+            document.getElementById('total-balance').innerText = (inc - exp).toLocaleString();
+            document.getElementById('dash-inc').innerText = inc.toLocaleString();
+            document.getElementById('dash-exp').innerText = exp.toLocaleString();
+            if(charts.donut) charts.donut.destroy();
+            charts.donut = new Chart(ctxDonut, {
+                type: 'doughnut', data: {
+                    labels:['Income', 'Expense'],
+                    datasets: [{ data:[inc, exp], backgroundColor:['#10b981', '#ef4444'], borderWidth: 0, hoverOffset: 4 }]
+                }, options: { cutout: '75%', plugins: { legend: { display: false } } }
+            });
+            const last7Days = [...Array(7)].map((_, i) => {
+                const d = new Date(); d.setDate(d.getDate() - i);
+                return d.toISOString().split('T')[0];
+            }).reverse();
+            const trendData = last7Days.map(date => appData.records.filter(r => r.date === date && r.type !== 'income').reduce((a,b)=>a+b.amount, 0));
+            if(charts.trend) charts.trend.destroy();
+            charts.trend = new Chart(ctxTrend, {
+                type: 'line', data: {
+                    labels: last7Days.map(d => d.slice(8)),
+                    datasets:[{ label: 'Spent', data: trendData, borderColor: '#6366f1', tension: 0.4, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.1)', pointRadius: 3 }]
+                }, options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+            });
+        }
+
+        function updateInsights() {
+            const currentMonth = new Date().getMonth();
+            const exp = appData.records.filter(r => {
+                const d = new Date(r.date);
+                return d.getMonth() === currentMonth && r.type !== 'income';
+            }).reduce((a,b)=>a+b.amount, 0);
+            const budget = appData.budget;
+            let msg = appData.settings.lang === 'mm' ? "ငွေကြေးသုံးစွဲမှု ပုံမှန်ရှိနေပါသည်" : "Financial status is stable.";
+            if(budget > 0) {
+                const percent = (exp / budget) * 100;
+                if(percent >= 100) msg = appData.settings.lang === 'mm' ? "⚠️ ဘတ်ဂျက်ကုန်သွားပါပြီ။ ထပ်မသုံးသင့်တော့ပါ။" : "⚠️ Budget exceeded! Stop spending.";
+                else if(percent > 80) msg = appData.settings.lang === 'mm' ? "❗ ဘတ်ဂျက် ၈၀% ကျော်သွားပါပြီ။ သတိထားပါ။" : "❗ Budget reached 80%. Be careful.";
+                else msg = (appData.settings.lang === 'mm' ? "ကျန်ရှိဘတ်ဂျက်: " : "Remaining: ") + (budget - exp).toLocaleString();
+            }
+            document.getElementById('insight-text').innerText = msg;
+        }
+
+        function renderHistory() {
+            const div = document.getElementById('history-list');
+            if(appData.records.length === 0) {
+                div.innerHTML = `<p style="text-align:center; opacity:0.5; padding:20px;">No records yet.</p>`;
+                return;
+            }
+            div.innerHTML = appData.records.map(r => `
+                <div class="card" style="padding:12px 16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:38px; height:38px; border-radius:12px; background:rgba(0,0,0,0.04); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas ${r.type==='income'?'fa-arrow-down':'fa-arrow-up'}" style="color:${r.type==='income'?'#10b981':'#ef4444'}"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:600; font-size: 0.95rem;">${r.note}</div>
+                            <small style="opacity:0.6; font-size:0.7rem;">${r.date} • ${r.time || '--:--'}</small>
+                        </div>
+                    </div>
+                    <div style="text-align:right">
+                        <div style="font-weight:700; font-size: 1.05rem; color:${r.type==='income'?'#10b981':'#ef4444'}">${r.type==='income'?'+':'-'}${r.amount.toLocaleString()}</div>
+                        <i class="fas fa-trash-alt" style="color:var(--danger); opacity:0.4; font-size:0.8rem; cursor:pointer; margin-top: 4px;" onclick="deleteRec(${r.id})"></i>
+                    </div>
+                </div>`).join('');
+        }
+
+        let inlineEditingId = null;
+
+        function addNote() {
+            const title = document.getElementById('note-title').value;
+            const content = document.getElementById('note-content').value;
+            const date = new Date().toISOString().split('T')[0];
+
+            if(!title || !content) return alert("Fill all fields!");
+
+            appData.notes.unshift({ id: Date.now(), title, content, date });
+            save(); renderNotes(); clearNoteForm(); showToast(appData.settings.lang === 'mm' ? "အောင်မြင်ပါသည်!" : "Success!");
+        }
+
+        function editNote(id) {
+            inlineEditingId = id;
+            renderNotes();
+            setTimeout(() => {
+                const textarea = document.getElementById(`inline-content-${id}`);
+                if (textarea) {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = textarea.scrollHeight + 'px';
+                }
+            }, 50);
+        }
+
+        function cancelInlineEdit() {
+            inlineEditingId = null;
+            renderNotes();
+        }
+
+        function saveInlineNote(id) {
+            const newTitle = document.getElementById(`inline-title-${id}`).value;
+            const newContent = document.getElementById(`inline-content-${id}`).value;
+            
+            if(!newTitle || !newContent) return alert("Fill all fields!");
+
+            const index = appData.notes.findIndex(n => n.id === id);
+            if(index !== -1) {
+                appData.notes[index].title = newTitle;
+                appData.notes[index].content = newContent;
+                save();
+            }
+            inlineEditingId = null;
+            renderNotes();
+            showToast(appData.settings.lang === 'mm' ? "အောင်မြင်ပါသည်!" : "Success!");
+        }
+
+        function deleteNote(id) {
+            if(confirm(appData.settings.lang === 'mm' ? "အပြီးဖျက်မှာ သေချာပါသလား?" : "Confirm Delete?")) {
+                appData.notes = appData.notes.filter(n => n.id !== id);
+                save(); renderNotes();
+            }
+        }
+
+        function clearNoteForm() {
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-content').value = '';
+        }
+
+        function renderNotes() {
+            document.getElementById('notes-list').innerHTML = appData.notes.map(n => {
+                if (n.id === inlineEditingId) {
+                    return `
+                    <div class="card note-item">
+                        <input type="text" id="inline-title-${n.id}" value="${n.title}" style="margin-bottom:8px; font-weight:bold; font-size:1.05rem; width:100%;">
+                        <textarea id="inline-content-${n.id}" style="margin-bottom:8px; min-height:120px; font-size:0.85rem; width:100%; resize:vertical;" oninput="this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'">${n.content}</textarea>
+                        <div class="action-btns" style="justify-content:flex-end;">
+                            <button class="action-btn" style="background:var(--success); color:white; width:auto; padding:0 12px; border-radius:10px; font-weight:bold;" onclick="saveInlineNote(${n.id})"><i class="fas fa-check" style="margin-right:5px;"></i> Save</button>
+                            <button class="action-btn btn-del" onclick="cancelInlineEdit()"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>`;
+                } else {
+                    return `
+                    <div class="card note-item">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div style="flex-grow:1;">
+                                <div style="font-weight:700; font-size:1.05rem;">${n.title}</div>
+                                <div style="font-size:0.85rem; margin-top:5px; white-space: pre-wrap; opacity:0.8;">${n.content}</div>
+                                <small style="opacity:0.5; display:block; margin-top:8px; font-size:0.75rem;"><i class="fas fa-calendar-alt"></i> ${n.date}</small>
+                            </div>
+                        </div>
+                        <div class="action-btns" style="margin-top:12px; justify-content:flex-end;">
+                            <button class="action-btn btn-edit" onclick="editNote(${n.id})"><i class="fas fa-pen"></i></button>
+                            <button class="action-btn btn-del" onclick="deleteNote(${n.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                }
+            }).join('');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('success-toast');
+            if(msg) t.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            t.style.top = '30px'; setTimeout(() => t.style.top = '-100px', 2500);
+        }
+
+        function toggleTheme() { appData.settings.dark = !appData.settings.dark; applyTheme(); save(); }
+        function applyTheme() {
+            document.body.classList.toggle('dark-mode', appData.settings.dark);
+            document.getElementById('theme-icon').className = appData.settings.dark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        
+        /* Language System Function with Full Null Checks */
+        function toggleLanguage() { 
+            appData.settings.lang = appData.settings.lang === 'en' ? 'mm' : 'en'; 
+            applyLang(); 
+            updateInsights(); 
+            save(); 
+        }
+        
+        function applyLang() {
+            const l = lang[appData.settings.lang];
+            if (!l) return;
+
+            const setText = (id, text) => { if(document.getElementById(id)) document.getElementById(id).innerText = text; };
+            const setHTML = (id, html) => { if(document.getElementById(id)) document.getElementById(id).innerHTML = html; };
+
+            setText('lang-btn', appData.settings.lang.toUpperCase());
+            setText('txt-bal-label', l.bal);
+            setText('txt-inc-label', l.inc);
+            setText('txt-exp-label', l.exp);
+            setText('txt-trend-label', l.trend);
+            setText('txt-dist-label', l.dist);
+            setText('txt-add-head', l.addH);
+            setText('txt-cat-inc', l.catInc);
+            setText('txt-cat-exp', l.catExp);
+            setText('txt-cat-oth', l.catOth);
+            setText('txt-label-amt', l.amt);
+            setText('txt-label-note', l.note);
+            setText('txt-label-date', l.date);
+            setText('txt-btn-save', l.save);
+            setText('txt-hist-head', l.histH);
+            setText('txt-btn-goals', l.goals);
+            setText('txt-btn-notes', l.notes);
+            setText('txt-new-goal', l.newGoal);
+            setText('txt-btn-setgoal', l.setGoal);
+            setText('txt-add-note', l.addNote);
+            setText('txt-btn-savenote', l.saveNote);
+            setText('txt-listH-head', l.listH);
+            setText('txt-yearly-label', l.yearly);
+            setText('txt-set-head', l.setHead);
+            
+            setHTML('txt-set-lock', `<i class="fas fa-lock" style="color:var(--secondary); margin-right:5px;"></i> ${l.lockSec}`);
+            setHTML('txt-btn-create-lock', `<i class="fas fa-key"></i> ${l.lockCre}`);
+            setHTML('txt-btn-del-lock', `<i class="fas fa-unlock"></i> ${l.lockDel}`);
+            setHTML('txt-set-appearance', `<i class="fas fa-paint-brush" style="color:var(--primary); margin-right:5px;"></i> ${l.appearance}`);
+            
+            setText('txt-set-scale', l.scale);
+            setText('txt-set-border', l.borderSize);
+
+            setHTML('txt-set-budget', `<i class="fas fa-wallet" style="color:var(--primary); margin-right:5px;"></i> ${l.setBudget}`);
+            setHTML('txt-set-data', `<i class="fas fa-database" style="color:var(--primary); margin-right:5px;"></i> ${l.setData}`);
+            setHTML('txt-btn-backup', `<i class="fas fa-download"></i> ${l.backup}`);
+            setHTML('txt-btn-restore', `<i class="fas fa-upload"></i> ${l.restore}`);
+            setHTML('txt-btn-clean', `<i class="fas fa-eraser"></i> ${l.clean}`);
+            setHTML('txt-btn-reset', `<i class="fas fa-power-off"></i> ` + l.reset);
+            
+            setText('nav-home', l.home);
+            setText('nav-add', l.add);
+            setText('nav-hist', l.hist);
+            setText('nav-fin', l.fin);
+            setText('nav-rep', l.rep);
+            setText('nav-set', l.set);
+
+            setHTML('cancel-lock-btn', `<i class="fas fa-times"></i> ${l.cancel}`);
+        }
+
+        function toggleCalc() { const c = document.getElementById('calculator'); c.style.display = c.style.display === 'block' ? 'none' : 'block'; }
+        function pressCalc(v) { const d = document.getElementById('calc-display'); d.value === '0' && v !== '.' ? d.value = v : d.value += v; }
+        function clearCalc() { document.getElementById('calc-display').value = '0'; }
+        function backCalc() { const d = document.getElementById('calc-display'); d.value = d.value.slice(0,-1) || '0'; }
+        function solveCalc() { try { document.getElementById('calc-display').value = eval(document.getElementById('calc-display').value); } catch { document.getElementById('calc-display').value = 'Error'; } }
+        function save() { localStorage.setItem('bbot_v2_0', JSON.stringify(appData)); }
+        function clearForm() { document.getElementById('entry-amount').value = ''; document.getElementById('entry-note').value = ''; }
+        function setCat(type, el) { document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active')); el.classList.add('active'); document.getElementById('entry-type').value = type; }
+        function updateBudget(v) { appData.budget = parseFloat(v); save(); updateInsights(); }
+        function deleteRec(id) { if(confirm(appData.settings.lang === 'mm'?"သေချာပါသလား?":"Delete record?")) { appData.records = appData.records.filter(r => r.id !== id); save(); renderHistory(); renderCharts(); } }
+        function resetApp() { if(confirm("DANGER: Wipe all data forever?")) { localStorage.removeItem('bbot_v2_0'); localStorage.removeItem('bbot_v6_1'); localStorage.removeItem('_secure_v'); location.reload(); } }
+        function toggleFinance(v) { document.getElementById('sec-goals').style.display = v === 'goals' ? 'block' : 'none'; document.getElementById('sec-notes').style.display = v === 'notes' ? 'block' : 'none'; }
+        
+        function addGoal() {
+            const name = document.getElementById('goal-name').value;
+            const target = parseFloat(document.getElementById('goal-target').value);
+            if(name && target) { appData.goals.push({ id: Date.now(), name, target }); save(); renderGoals(); }
+        }
+
+        function renderGoals() {
+            const totalSavings = appData.records.filter(r=>r.type==='income').reduce((a,b)=>a+b.amount,0) - appData.records.filter(r=>r.type!=='income').reduce((a,b)=>a+b.amount,0);
+            document.getElementById('goals-list').innerHTML = appData.goals.map(g => {
+                const p = Math.max(0, Math.min((totalSavings / g.target) * 100, 100));
+                return `
+                <div class="card" style="padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <b style="font-size:0.95rem;">${g.name}</b>
+                        <i class="fas fa-trash" style="font-size:0.8rem; color:var(--danger); opacity:0.6; cursor:pointer;" onclick="deleteGoal(${g.id})"></i>
+                    </div>
+                    <div class="progress-container"><div class="progress-bar" style="width:${p}%"></div></div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; opacity:0.8;">
+                        <span>${Math.round(p)}% Achieved</span>
+                        <span>Target: ${g.target.toLocaleString()}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function deleteGoal(id) { appData.goals = appData.goals.filter(g => g.id !== id); save(); renderGoals(); }
+
+        function renderReport() {
+            const m = document.getElementById('rep-month').value;
+            const y = document.getElementById('rep-year').value;
+            const filtered = appData.records.filter(r => { const d = new Date(r.date); return d.getMonth() == m && d.getFullYear() == y; });
+            const inc = filtered.filter(r=>r.type==='income').reduce((a,b)=>a+b.amount,0);
+            const exp = filtered.filter(r=>r.type!=='income').reduce((a,b)=>a+b.amount,0);
+            document.getElementById('report-result').innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.95rem;"><span>Total Income:</span><b style="color:var(--success)">+${inc.toLocaleString()}</b></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.95rem;"><span>Total Expense:</span><b style="color:var(--danger)">-${exp.toLocaleString()}</b></div>
+                <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border-color); padding-top:12px;"><span>Monthly Saving:</span><b style="color:var(--primary); font-size:1.15rem;">${(inc-exp).toLocaleString()}</b></div>
+            `;
+        }
+
+        function renderYearlyChart() {
+            const ctxYearly = document.getElementById('yearlyChart').getContext('2d');
+            const currentYear = new Date().getFullYear();
+            const months =['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const yearlyData = months.map((_, i) => appData.records.filter(r => {
+                const d = new Date(r.date);
+                return d.getFullYear() === currentYear && d.getMonth() === i && r.type !== 'income';
+            }).reduce((a,b) => a + b.amount, 0));
+            if(charts.yearly) charts.yearly.destroy();
+            charts.yearly = new Chart(ctxYearly, {
+                type: 'bar', data: { labels: months, datasets:[{ label: 'Expense', data: yearlyData, backgroundColor: '#818cf8', borderRadius: 4 }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+            });
+        }
+
+        function backupData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download", "bbot_backup_sys2_" + new Date().toISOString().split('T')[0] + ".json");
+            dlAnchor.click();
+        }
+
+        function restoreData(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try { appData = JSON.parse(e.target.result); save(); location.reload(); } catch (err) { alert("Invalid File!"); }
+            }; reader.readAsText(file);
+        }
+
+        function cleanHistory() { if(confirm("Clean transaction history only?")) { appData.records =[]; save(); location.reload(); } }
+        
+        function updateUI(type, val) { 
+            if(type === 'scale') { 
+                document.documentElement.style.setProperty('--ui-scale', val); 
+                appData.settings.scale = parseFloat(val); 
+            } else if(type === 'border') {
+                document.documentElement.style.setProperty('--ui-radius', val + 'px');
+                appData.settings.border = parseInt(val);
+            }
+            save(); 
+        }
+
+        window.onload = () => {
+            const mSel = document.getElementById('rep-month');
+            const ySel = document.getElementById('rep-year');
+            const mNames =['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            mNames.forEach((m,i) => mSel.innerHTML += `<option value="${i}">${m}</option>`);
+            for(let y=2024; y<=2028; y++) ySel.innerHTML += `<option value="${y}">${y}</option>`;
+            mSel.value = new Date().getMonth(); ySel.value = new Date().getFullYear();
+            
+            const now = new Date();
+            document.getElementById('entry-date').value = now.toISOString().split('T')[0];
+            document.getElementById('entry-time').value = now.toTimeString().slice(0,5);
+            document.getElementById('set-budget').value = appData.budget || 0;
+            
+            document.documentElement.style.setProperty('--ui-scale', appData.settings.scale || 1);
+            document.documentElement.style.setProperty('--ui-radius', (appData.settings.border !== undefined ? appData.settings.border : 20) + 'px');
+            if(document.getElementById('set-scale')) document.getElementById('set-scale').value = appData.settings.scale || 1;
+            if(document.getElementById('set-border')) document.getElementById('set-border').value = appData.settings.border !== undefined ? appData.settings.border : 20;
+
+            applyTheme(); applyLang(); renderCharts(); updateInsights();
+
+            // Check if App is Locked
+            initLock();
+        };
+    </script>
+</body>
+</html>
